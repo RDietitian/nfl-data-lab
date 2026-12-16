@@ -1,0 +1,138 @@
+# The skills ladder tracked by the app's Career page. See docs/career-path.md for the narrative.
+# A skill is evidenced when every module in `modules` is DONE. `rung` is the career level it signals.
+
+[[skill]]
+id = "git"
+name = "Version control and a public portfolio"
+rung = "Analyst"
+modules = ["00_setup"]
+at_work = "Every pipeline, dbt project and notebook lives in git; PRs are how changes get reviewed."
+interview = "Walk me through how a change of yours goes from your laptop to production."
+
+[[skill]]
+id = "sql-core"
+name = "Aggregation, grain, joins, NULL semantics, deterministic ordering"
+rung = "Analyst"
+modules = ["01_sql_foundations"]
+at_work = "The grain question ('what is one row?') is the first thing a senior asks about any table or result."
+interview = "This query's total doubled after you added a join. What happened and how do you prove it?"
+
+[[skill]]
+id = "sql-window"
+name = "Window functions and top-N per group"
+rung = "Analyst"
+modules = ["01_sql_foundations"]
+at_work = "Ranking, running totals and 'latest record per customer' are weekly asks in Snowflake and Power BI alike."
+interview = "Return each team's leading passer. Why can't you filter on ROW_NUMBER in WHERE?"
+
+[[skill]]
+id = "reconcile"
+name = "Reconciling two sources and explaining systematic differences"
+rung = "Senior Analyst"
+modules = ["01_sql_foundations"]
+at_work = "When finance and the dashboard disagree, the person who can explain the gap by definition owns the number."
+interview = "A report's total doesn't match the source system. Walk me through what you do."
+
+[[skill]]
+id = "polars"
+name = "DataFrame transformations with Polars (lazy, expressions, joins)"
+rung = "Analyst to Analytics Engineer"
+modules = ["02_polars"]
+at_work = "Replaces Excel steps and pandas scripts with fast, versioned code; same mental model as Spark DataFrames in Databricks."
+interview = "When would you use a DataFrame library instead of SQL, and vice versa?"
+
+[[skill]]
+id = "ingest"
+name = "API and file ingestion into a bronze layer, idempotently"
+rung = "Data Engineer"
+modules = ["03_ingestion"]
+at_work = "Raw, immutable landing zones are the first layer of every lakehouse (Databricks bronze, Snowflake raw schema)."
+interview = "How do you make a pipeline safe to re-run after a partial failure?"
+
+[[skill]]
+id = "clean"
+name = "Typing, deduplication, validation: a tested silver layer"
+rung = "Analytics Engineer"
+modules = ["04_cleaning"]
+at_work = "Data tests on the cleaned layer are what stop a bad upstream file from reaching a dashboard."
+interview = "What tests would you put on a cleaned table, and what happens when one fails?"
+
+[[skill]]
+id = "model-star"
+name = "Dimensional modeling: facts, dimensions, conformed dimensions"
+rung = "Analytics Engineer"
+modules = ["05_warehouse_modeling"]
+at_work = "A star schema is what a Power BI semantic model wants; it's also what Cortex Analyst and Copilot reason over best."
+interview = "Design the fact and dimension tables for weekly player performance. What is the grain of the fact?"
+
+[[skill]]
+id = "dbt"
+name = "dbt models, tests, docs and incremental logic"
+rung = "Analytics Engineer"
+modules = ["05_warehouse_modeling", "06_orchestration"]
+at_work = "dbt is the standard transformation layer on both Snowflake and Databricks."
+interview = "How do you structure a dbt project, and what goes in schema.yml?"
+
+[[skill]]
+id = "orchestrate"
+name = "Scheduled, observable, re-runnable pipelines"
+rung = "Data Engineer"
+modules = ["06_orchestration"]
+at_work = "A pipeline nobody has to babysit is the difference between a script and a system."
+interview = "Your nightly job failed at 3am. What do you want to already be true?"
+
+[[skill]]
+id = "stats"
+name = "Statistical thinking: uncertainty, sample size, regression to the mean"
+rung = "Senior Analyst"
+modules = ["07_statistical_thinking"]
+at_work = "Adding 'how sure are we?' to every deliverable is the most visible senior habit."
+interview = "Two players' averages differ by 0.3 yards per carry. Is that real? How would you decide?"
+
+[[skill]]
+id = "analysis"
+name = "Defensible analysis: framing, reconciliation, sanity bounds, sensitivity"
+rung = "Senior Analyst"
+modules = ["08_player_evaluation", "09_fantasy", "10_draft_roster"]
+at_work = "The QA checklist (docs/analysis-qa.md) is a review standard you can propose to your team."
+interview = "Tell me about an analysis where your first answer was wrong. How did you find out?"
+
+[[skill]]
+id = "semantic"
+name = "Semantic model and metrics layer that BI consumes correctly"
+rung = "Analytics Engineer"
+modules = ["11_semantic_model_bi"]
+at_work = "Documented measures make both humans and Copilot/Cortex Analyst give the same answer to the same question."
+interview = "What's the difference between a metric defined in a BI tool and one defined in the warehouse? Trade-offs?"
+
+[[skill]]
+id = "bi"
+name = "Power BI on a star schema with documented measures"
+rung = "Analyst to Senior Analyst"
+modules = ["11_semantic_model_bi"]
+at_work = "Same tool you use today, built on a model you designed: visibly better refresh, DAX and Copilot behavior."
+interview = "Why does Power BI prefer a star schema over one wide table?"
+
+[[skill]]
+id = "ai-context"
+name = "Context packages, structured outputs and evals for LLMs"
+rung = "AI-literate (any rung)"
+modules = ["12_ai_readable_data"]
+at_work = "Whoever maintains the team's context package makes everyone's Copilot and Claude output better."
+interview = "How do you make an AI tool reliable on your company's data?"
+
+[[skill]]
+id = "ai-workflow"
+name = "Verified, documented AI-assisted analysis"
+rung = "AI-literate (any rung)"
+modules = ["13_ai_workflow"]
+at_work = "Treat AI output like a junior's PR: run it, check grain and totals, write a test, record what you verified."
+interview = "How do you use AI in your work, and how do you know its output is right?"
+
+[[skill]]
+id = "ai-build"
+name = "Shipping an AI feature with guardrails"
+rung = "AI-literate (any rung)"
+modules = ["14_capstone"]
+at_work = "An ask-the-data app over a semantic model is the prototype every BI team is being asked for in 2026."
+interview = "Demo it. Then: what stops it from answering a question wrongly with confidence?"

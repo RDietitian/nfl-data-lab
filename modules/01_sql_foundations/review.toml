@@ -1,0 +1,81 @@
+# Spaced-review cards for Module 01. Served by `uv run lab review` (and the app) on a Leitner schedule.
+# kind = concept (explain it), recall (produce the exact thing from memory), write (write a query, then verify it yourself).
+# Answer OUT LOUD or on paper before revealing. Recognition feels like knowing; retrieval is knowing.
+
+[[card]]
+id = "eval-order"
+kind = "recall"
+prompt = "In what order does SQL logically evaluate FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT? Which one explains why you can't filter on a window function in WHERE?"
+answer = "FROM (and JOINs) -> WHERE -> GROUP BY -> HAVING -> SELECT (window functions are computed here) -> ORDER BY -> LIMIT. WHERE runs before SELECT, so a column computed by a window function doesn't exist yet. Hence a second CTE, a subquery, or QUALIFY."
+
+[[card]]
+id = "grain"
+kind = "concept"
+prompt = "Define 'grain' of a table or result. Then: what is the grain of player_stats, and what single query proves it?"
+answer = "Grain = what one row represents. player_stats is one row per player per game (player_id, week/game). Prove it: SELECT player_id, season, week, COUNT(*) FROM player_stats GROUP BY ALL HAVING COUNT(*) > 1 returns zero rows."
+
+[[card]]
+id = "count-variants"
+kind = "recall"
+prompt = "COUNT(*), COUNT(col), COUNT(DISTINCT col): what does each count? Which one would silently undercount if the column has NULLs?"
+answer = "COUNT(*) counts rows. COUNT(col) counts rows where col IS NOT NULL. COUNT(DISTINCT col) counts unique non-NULL values. COUNT(col) is the silent undercounter."
+
+[[card]]
+id = "null-compare"
+kind = "concept"
+prompt = "Why does WHERE epa = NULL return no rows? What do you write instead, and what does AVG() do with NULLs?"
+answer = "Comparisons with NULL yield UNKNOWN, not TRUE, so no row passes. Use IS NULL / IS NOT NULL. AVG (and SUM, COUNT(col)) skip NULLs: the average is over the non-NULL rows only, which can quietly change the denominator."
+
+[[card]]
+id = "fanout"
+kind = "concept"
+prompt = "You JOIN a fact table to a lookup table and your SUM doubles for some rows. What happened, and what one query would have caught it before you joined?"
+answer = "The join key isn't unique in the lookup table (fan-out / many-to-many): each fact row matched several lookup rows. Check first: SELECT key, COUNT(*) FROM lookup GROUP BY key HAVING COUNT(*) > 1."
+
+[[card]]
+id = "top-n-per-group"
+kind = "write"
+prompt = "From memory: write a query that returns each team's leading RUSHER (by total rushing_yards, REG season) from player_stats. Then run it with `lab sql` and check it has exactly 32 rows."
+answer = "Pattern: CTE with SUM grouped by team and player, then ROW_NUMBER() OVER (PARTITION BY team ORDER BY total DESC), keep rn = 1 (via a second CTE or QUALIFY). 32 rows. If you get 33+, two players tied and ROW_NUMBER vs RANK matters."
+
+[[card]]
+id = "tiebreaker"
+kind = "concept"
+prompt = "Why does a production report need a tie-breaker in every ORDER BY, and what happens in Power BI / Snowflake when you leave it out?"
+answer = "Without a total ordering, tied rows return in engine-dependent, run-dependent order: the 'same' query gives different top-N lists. In Snowflake the order can change with the warehouse's parallelism; Power BI visuals then flicker between refreshes. Always add a deterministic last key (an id or name)."
+
+[[card]]
+id = "filter-clause"
+kind = "recall"
+prompt = "Write the two equivalent ways to count only the rows meeting a condition inside an aggregate (DuckDB/Snowflake)."
+answer = "COUNT(*) FILTER (WHERE cond)  and  SUM(CASE WHEN cond THEN 1 ELSE 0 END). Snowflake also accepts COUNT_IF(cond)."
+
+[[card]]
+id = "where-vs-having"
+kind = "concept"
+prompt = "WHERE vs HAVING: which filters rows, which filters groups, and why does putting a filter in the wrong one change both the result and the performance?"
+answer = "WHERE filters rows before grouping; HAVING filters groups after aggregation. A row filter in HAVING forces the engine to aggregate everything first (slower) and you can't reference non-aggregated row values there; a group filter can't go in WHERE because the aggregate doesn't exist yet."
+
+[[card]]
+id = "reconcile"
+kind = "concept"
+prompt = "Two sources disagree on a total (e.g. passing yards from pbp vs player_stats). Give the three-step method you use before declaring either one wrong."
+answer = "1) Put both side by side at the same grain with the same filters (a JOIN on the key, a diff column). 2) Look at the pattern of the diffs: same sign everywhere means a definition difference (e.g. sacks excluded from official passing yards), scattered diffs mean data problems. 3) Find the definition in the data dictionary / source code and write it down in NOTES.md."
+
+[[card]]
+id = "round-order"
+kind = "concept"
+prompt = "You ROUND a measure in SELECT and ORDER BY the un-rounded expression. Why can your top-12 list differ from a colleague's who ordered by the rounded alias?"
+answer = "Rounding creates ties that don't exist in the raw values. Ordering by the raw value breaks those ties by hidden decimals; ordering by the rounded alias needs an explicit tie-breaker. Two lists, both 'correct', different rows at the cutoff."
+
+[[card]]
+id = "snowflake-map"
+kind = "recall"
+prompt = "Name three DuckDB features you used this module that exist in Snowflake with the same or nearly the same syntax, and one that Snowflake spells differently."
+answer = "Same: CTEs (WITH), window functions with OVER (PARTITION BY ...), QUALIFY, FILTER / conditional aggregation, GROUP BY ALL. Different: DuckDB's read_parquet('file') vs Snowflake stages/COPY INTO; DuckDB's integer division // ; Snowflake uses COUNT_IF, IFF, and :: casting works in both."
+
+[[card]]
+id = "predict-first"
+kind = "concept"
+prompt = "Why does the lab ask you to predict the row count BEFORE running a query? What does it mean when your prediction is off?"
+answer = "Prediction forces you to state the grain and filters explicitly (a model of the data) before the engine tells you. When you're off, either your model of the data is wrong (learn something) or the query doesn't do what you think (fix a bug). Either way it's caught before a stakeholder sees it."

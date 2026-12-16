@@ -1,0 +1,25 @@
+# Spaced-review cards for Module 00 (tooling). Served by `uv run lab review`.
+
+[[card]]
+id = "uv-lock"
+kind = "concept"
+prompt = "What problem does uv.lock solve that requirements.txt doesn't? Why does a data team care?"
+answer = "The lock file pins every transitive dependency to an exact version and hash, so two machines (or a CI runner next month) install byte-identical environments. requirements.txt usually pins only top-level packages. For a pipeline, that's the difference between 'works on my machine' and reproducible runs."
+
+[[card]]
+id = "git-flow"
+kind = "recall"
+prompt = "From memory: the four git commands that take a change from your working folder to GitHub, in order, and what each one does."
+answer = "git status (see what changed) -> git add <paths> (stage it) -> git commit -m 'why' (record a snapshot with a message) -> git push (send commits to the remote). Habit: always read git status before git add."
+
+[[card]]
+id = "gitignore-data"
+kind = "concept"
+prompt = "Why is data/ git-ignored in this project, and what goes in the repo instead so someone else can rebuild it?"
+answer = "Data is large, changes constantly, and may be licensed or sensitive; git is for code and config. The repo holds the *code that produces* the data (loaders, pipeline) plus a manifest describing the expected snapshot, so anyone can rebuild and verify it."
+
+[[card]]
+id = "duckdb-what"
+kind = "concept"
+prompt = "In one sentence each: what is DuckDB, how does it relate to Snowflake, and when would you reach for it at work?"
+answer = "DuckDB is an in-process analytical SQL database (a single file, no server), like 'SQLite for analytics'. Its SQL dialect is very close to Snowflake's (both PostgreSQL-flavored with window functions, QUALIFY, etc.). Reach for it to prototype transformations locally, test SQL against a Parquet extract, or run dbt models before paying for warehouse compute."

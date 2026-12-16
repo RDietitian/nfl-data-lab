@@ -1,0 +1,12 @@
+-- ex01 — High-scoring regular-season games
+--
+-- Task: list every REGULAR SEASON game in which the two teams combined for 60 or more points.
+-- Table: schedules
+-- Columns (in this order): game_id, week, away_team, home_team, total
+-- Order: highest total first; break ties by game_id ascending.
+--
+-- Grain check: one row = one game.
+-- Run it:  uv run lab sql -f modules/01_sql_foundations/exercises/ex01.sql
+-- Check it: uv run lab check 01 ex01
+
+-- YOUR QUERY BELOW

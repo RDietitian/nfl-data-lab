@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data never goes in git: it's large, reproducible from the pipeline, and may change upstream.
+data/
+
+# Lab progress and hint state (personal, not part of the portfolio)
+.lab/
+
+# Secrets (API keys go in .env, never in code)
+.env
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json

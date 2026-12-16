@@ -1,0 +1,6 @@
+# Keep line endings consistent across Windows/macOS/Linux (and quiet the CRLF warnings)
+* text=auto eol=lf
+*.png binary
+*.pbix binary
+*.duckdb binary
+*.parquet binary

@@ -1,0 +1,67 @@
+# Hints are revealed one tier at a time with `uv run lab hint 01 exNN` (re-read unlocked ones with --show).
+# Tier 1 = concept nudge, tier 2 = structure, tier 3 = skeleton with the key decisions left blank.
+# No tier is the full answer: the blanks are the part that teaches. Reading ahead in this file only
+# robs you of the retrieval practice that makes it stick.
+
+[ex01]
+tiers = [
+  "Three clauses: WHERE to keep only regular-season games with enough points, ORDER BY to sort, and the exact five columns in SELECT. Check the DISTINCT game_type values first: SELECT DISTINCT game_type FROM schedules.",
+  "Two conditions joined with AND in WHERE. ORDER BY takes a list: first the total (descending), then game_id (ascending is the default). Predict the row count before you run it.",
+  "SELECT <five columns> FROM schedules WHERE <season filter> AND <points filter> ORDER BY <column> DESC, <tie-breaker>",
+]
+
+[ex02]
+tiers = [
+  "This is a GROUP BY: collapse all player-game rows to one row per team. Which column do you SUM? Which column goes in GROUP BY? And the season_type filter happens in WHERE, before grouping.",
+  "Every column in SELECT that is not inside an aggregate must appear in GROUP BY. Give the SUM an alias with AS so the column name matches exactly. 32 teams means 32 rows: if you get more, what did you group by?",
+  "SELECT team, SUM(<which yards?>) AS team_passing_yards FROM player_stats WHERE <season filter> GROUP BY <grain> ORDER BY <alias> DESC, <tie-breaker>",
+]
+
+[ex03]
+tiers = [
+  "Two filters in WHERE (season_type, and play_type being one of two values; IN ('a','b') is tidier than two ORs). Then GROUP BY posteam with COUNT(*) and AVG(epa).",
+  "ROUND(AVG(epa), 3) AS epa_per_play. AVG ignores NULL epa values: are there any NULL epa on pass/run plays? Check with COUNT(*) FILTER (WHERE epa IS NULL) before you trust the average.",
+  "SELECT posteam, COUNT(*) AS plays, ROUND(AVG(<column>), 3) AS epa_per_play FROM pbp WHERE <season filter> AND play_type IN (<two values>) GROUP BY <grain> ORDER BY <alias> DESC, <tie-breaker>",
+]
+
+[ex04]
+tiers = [
+  "Alias the tables (player_stats p, players pl) and JOIN ... ON p.player_id = pl.gsis_id. Then it's a GROUP BY on the three descriptive columns with SUM on yards. Before joining: is gsis_id unique in players? (Check. A non-unique join key fans out your sums.)",
+  "Since you're grouping, every non-aggregated column (name, position, college) must be in GROUP BY, or use DuckDB's GROUP BY ALL. Filter season_type in WHERE. LIMIT 15 at the very end, after ORDER BY.",
+  "SELECT p.player_display_name, p.position, pl.<college column>, SUM(p.<yards column>) AS receiving_yards FROM player_stats p JOIN players pl ON <p key> = <pl key> WHERE <season filter> GROUP BY ALL ORDER BY <alias> DESC, <tie-breaker> LIMIT 15",
+]
+
+[ex05]
+tiers = [
+  "Step 1 (a CTE): total passing yards per team AND player (GROUP BY both). Step 2: rank players within each team. Step 3: keep rank 1. Write step 1 alone first and look at it: what is its grain?",
+  "ROW_NUMBER() OVER (PARTITION BY team ORDER BY passing_yards DESC) AS rn gives 1 to each team's leader. You cannot put rn in WHERE in the same SELECT where you define it (WHERE runs before window functions): use a second CTE, a subquery, or QUALIFY.",
+  "WITH totals AS (SELECT team, player_display_name, SUM(<yards>) AS passing_yards FROM player_stats WHERE <season filter> GROUP BY ALL), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY <group> ORDER BY <measure> DESC) AS rn FROM totals) SELECT team, player_display_name, passing_yards FROM ranked WHERE rn = <?> ORDER BY <measure> DESC, <tie-breaker>",
+]
+
+[ex06]
+tiers = [
+  "Attempts = SUM(third_down_converted + third_down_failed). Conversions = SUM(third_down_converted). Rate = conversions / attempts. Do the division on the sums, not an AVG over all plays: what would AVG(third_down_converted) have in its denominator?",
+  "WHERE season_type = 'REG' AND posteam IS NOT NULL (why are there plays with no posteam?). Wrap the rate in ROUND(..., 3). GROUP BY posteam.",
+  "SELECT posteam, SUM(<converted> + <failed>) AS third_down_attempts, ROUND(SUM(<converted>) / SUM(<converted> + <failed>), 3) AS conversion_rate FROM pbp WHERE <season filter> AND <null guard> GROUP BY posteam ORDER BY <alias> DESC, <tie-breaker>",
+]
+
+[ex07]
+tiers = [
+  "No GROUP BY needed: aggregates over the whole table produce exactly one row. COUNT(*) counts rows, COUNT(DISTINCT col) counts unique values, and COUNT(col) counts non-NULL values (that last one is the trap here).",
+  "Conditional counts: either SUM(CASE WHEN epa IS NULL THEN 1 ELSE 0 END) or the DuckDB/Snowflake shorthand COUNT(*) FILTER (WHERE epa IS NULL). Both must use IS NULL, never = NULL (what does epa = NULL evaluate to?).",
+  "SELECT COUNT(*) AS plays, COUNT(DISTINCT <column>) AS games, COUNT(*) FILTER (WHERE <condition>) AS null_epa_plays, COUNT(*) FILTER (WHERE <condition>) AS null_play_type_plays FROM pbp",
+]
+
+[ex08]
+tiers = [
+  "Filter on two things in WHERE: season_type and position. Then GROUP BY the player's name. games is COUNT(*) because each row is one player-game: check that claim with a query on one player before you rely on it.",
+  "Two separate ROUNDs: ROUND(SUM(fantasy_points_ppr), 1) and ROUND(SUM(fantasy_points_ppr) / COUNT(*), 2). ORDER BY the rounded total DESC, then player_display_name (the tie-breaker: two players tie at the cutoff), then LIMIT 12.",
+  "SELECT player_display_name, COUNT(*) AS games, ROUND(SUM(<points>), 1) AS total_ppr, ROUND(SUM(<points>) / COUNT(*), 2) AS ppr_per_game FROM player_stats WHERE <season filter> AND <position filter> GROUP BY <grain> ORDER BY <alias> DESC, <tie-breaker> LIMIT 12",
+]
+
+[ex09]
+tiers = [
+  "Build each side on its own first. Side A: pbp filtered to season_type = 'REG' and pass plays, grouped by posteam. Side B: player_stats filtered to 'REG', grouped by team. Run each alone and compare one team you know by eye.",
+  "Put each side in a CTE and JOIN them on team (DuckDB lets you write JOIN ... USING (team) so the column appears once). diff is a subtraction. If every diff has the same sign, that's a systematic difference in how the two sources count something, not a random bug. What kind of pass play loses yards?",
+  "WITH from_plays AS (SELECT posteam AS team, SUM(<the passing-specific yards column, not yards_gained>) AS pbp_passing_yards FROM pbp WHERE <season filter> AND <pass plays only> GROUP BY posteam), from_stats AS (SELECT team, SUM(<yards>) AS stats_passing_yards FROM player_stats WHERE <season filter> GROUP BY team) SELECT team, pbp_passing_yards, stats_passing_yards, <A> - <B> AS diff FROM from_plays JOIN from_stats USING (team) ORDER BY team",
+]
